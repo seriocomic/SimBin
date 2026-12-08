@@ -1,3 +1,6 @@
+user-agent: ClaudeSEO
+Disallow:
+
 User-agent: *
 Disallow: /
 
