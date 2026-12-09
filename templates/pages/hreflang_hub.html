@@ -1,0 +1,24 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SimBin hreflang lab - SimBin by Augsentric</title>
+  <link rel="stylesheet" href="{% static 'simbin.css' %}">
+  <link rel="stylesheet" href="{% static 'template.css' %}">
+</head>
+<body>
+<div class="jumbotron"><div class="container"><h1><a href="/"><em>Sim</em>Bin</a> hreflang lab</h1></div></div>
+<div class="main">
+  <p>A fixed cluster of pages with known hreflang errors, one per Screaming Frog Hreflang filter. en-au, en-gb and de-de form the core set.</p>
+  <table>
+    <tr><th>Page</th><th>Status</th><th>Expected issue</th></tr>
+    {% for r in rows %}<tr>
+      <td>{% if r.linked %}<a href="{{ r.href }}">/hreflang/{{ r.slug }}/</a>{% else %}/hreflang/{{ r.slug }}/ (not linked){% endif %}</td>
+      <td>{{ r.status }}</td>
+      <td>{{ r.issue }}</td>
+    </tr>{% endfor %}
+  </table>
+</div>
+</body>
+</html>

@@ -17,6 +17,8 @@ from pages.helpers_directive import index_follow_directives
 from pages.helpers_directive import title_tag_directive
 from pages.helpers_directive import vary_directives
 from pages.helpers_url import get_directives_from_random_matching_block
+from pages import hreflang_lab
+from django.http import Http404
 
 logger = logging.getLogger('simbin.pages.views')
 
@@ -233,6 +235,22 @@ def handle(request, url):
     for header_key, header_val in headers.items():
         response[header_key] = header_val
     return response
+
+
+def _base_url(request):
+    return '{scheme}://{host}'.format(scheme=request.scheme, host=request.get_host())
+
+
+def hreflang_hub(request):
+    return render(request, 'pages/hreflang_hub.html', hreflang_lab.hub_context(_base_url(request)))
+
+
+def hreflang_page(request, slug):
+    try:
+        context, status = hreflang_lab.page_context(_base_url(request), slug)
+    except KeyError:
+        raise Http404('No such hreflang lab page')
+    return render(request, 'pages/hreflang.html', context, status=status)
 
 
 def health_check(request):

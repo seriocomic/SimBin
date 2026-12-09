@@ -1,0 +1,29 @@
+{% load static %}<!DOCTYPE html>
+<html lang="{{ lang }}" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SimBin hreflang lab: {{ slug }} - SimBin by Augsentric</title>
+  <link rel="stylesheet" href="{% static 'simbin.css' %}">
+  <link rel="stylesheet" href="{% static 'template.css' %}">
+{% if noindex %}  <meta name="robots" content="noindex">
+{% endif %}{% if canonical %}  <link rel="canonical" href="{{ canonical }}">
+{% endif %}{% if not body_hreflang %}{% for a in alternates %}  <link rel="alternate" hreflang="{{ a.code }}" href="{{ a.href }}">
+{% endfor %}{% endif %}</head>
+<body>
+{% if body_hreflang %}{% for a in alternates %}<link rel="alternate" hreflang="{{ a.code }}" href="{{ a.href }}">
+{% endfor %}{% endif %}
+<div class="jumbotron"><div class="container"><h1><a href="/"><em>Sim</em>Bin</a> hreflang lab: {{ slug }}</h1></div></div>
+<div class="main">
+  <div class="section">
+    <div class="section-title">Expected issue</div>
+    <p>{{ issue }}</p>
+  </div>
+  <div class="section">
+    <div class="section-title">hreflang entries</div>
+    <ul>{% for a in alternates %}<li><code>{{ a.code }}</code> {{ a.href }}</li>{% endfor %}</ul>
+  </div>
+  <p><a href="{{ hub_url }}">Back to the hreflang lab</a></p>
+</div>
+</body>
+</html>

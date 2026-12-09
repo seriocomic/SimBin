@@ -104,3 +104,35 @@ class RedirectTestCase(TestCase):
         self.assertEqual(context_418, {})
         self.assertEqual(context_500, {})
         self.assertEqual(context_503, {})
+
+
+from django.test import SimpleTestCase  # noqa: E402
+
+from pages import hreflang_lab  # noqa: E402
+
+
+class HreflangLabTestCase(SimpleTestCase):
+
+    def test_hub_links_all_but_unlinked(self):
+        r = self.client.get('/hreflang/')
+        self.assertEqual(r.status_code, 200)
+        body = r.content.decode()
+        self.assertIn('href="http://testserver/hreflang/en-au/"', body)
+        self.assertNotIn('href="http://testserver/hreflang/ja-jp/"', body)
+
+    def test_every_page_renders(self):
+        for slug, page in hreflang_lab.PAGES.items():
+            r = self.client.get(f'/hreflang/{slug}/')
+            self.assertEqual(r.status_code, page.get('status', 200), slug)
+            self.assertIn('rel="alternate" hreflang=', r.content.decode(), slug)
+
+    def test_issue_markup(self):
+        head = lambda slug: self.client.get(f'/hreflang/{slug}/').content.decode().split('</head>')
+        self.assertIn('rel="canonical" href="http://testserver/hreflang/en-au/"', head('nl-nl')[0])
+        self.assertIn('content="noindex"', head('sv-se')[0])
+        self.assertNotIn('hreflang=', head('fi-fi')[0])
+        self.assertIn('hreflang="fi-fi"', head('fi-fi')[1])
+        self.assertIn('<html lang="en"', head('pt-pt')[0])
+
+    def test_unknown_page_404(self):
+        self.assertEqual(self.client.get('/hreflang/nope/').status_code, 404)
